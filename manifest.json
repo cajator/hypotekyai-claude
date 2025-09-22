@@ -1,0 +1,50 @@
+{
+  "name": "Hypotéka AI - Chytrá hypoteční kalkulačka",
+  "short_name": "Hypotéka AI",
+  "description": "Získejte nejlepší hypotéku s pomocí AI. Srovnání 6 bank, okamžitý výpočet.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity", "utilities"],
+  "screenshots": [
+    {
+      "src": "/screenshot1.png",
+      "sizes": "1280x720",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kalkulačka",
+      "short_name": "Kalkulačka",
+      "description": "Spočítat hypotéku",
+      "url": "/?mode=calculator",
+      "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>🚀</text></svg>", "sizes": "96x96"}]
+    },
+    {
+      "name": "AI Poradce",
+      "short_name": "AI Chat",
+      "description": "Zeptat se AI",
+      "url": "/?mode=ai",
+      "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>🤖</text></svg>", "sizes": "96x96"}]
+    }
+  ],
+  "lang": "cs",
+  "dir": "ltr"
+}
