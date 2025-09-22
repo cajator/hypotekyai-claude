@@ -1,32 +1,13 @@
 {
-  "name": "hypoteka-ai",
-  "version": "2.0.0",
-  "description": "Hypotéka AI - Chytrá hypoteční kalkulačka s AI poradcem",
+  "name": "hypotekyai",
+  "version": "1.0.0",
+  "description": "HypotekyAI - Chytrá hypoteční kalkulačka",
   "main": "index.html",
   "scripts": {
-    "start": "netlify dev",
-    "dev": "netlify dev",
-    "build": "echo 'No build required'",
-    "deploy": "netlify deploy --prod",
-    "deploy:preview": "netlify deploy"
+    "start": "python3 -m http.server 8000 || python -m SimpleHTTPServer 8000",
+    "test": "echo \"No tests\""
   },
-  "keywords": [
-    "hypotéka",
-    "mortgage",
-    "calculator",
-    "AI",
-    "finance",
-    "czech"
-  ],
-  "author": "Hypotéka AI",
-  "license": "MIT",
-  "dependencies": {
-    "@google/generative-ai": "^0.1.3"
-  },
-  "devDependencies": {
-    "netlify-cli": "^17.0.1"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  }
+  "keywords": ["mortgage", "calculator", "AI"],
+  "author": "HypotekyAI",
+  "license": "MIT"
 }
