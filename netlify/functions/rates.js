@@ -1,11 +1,11 @@
 // netlify/functions/rates.js
 // Serverless funkce pro poskytování aktuálních úrokových sazeb a výpočty
 
-// Databáze bank a sazeb
+// Databáze bank a sazeb (anonymizováno pro právní ochranu)
 const BANKS_DATA = {
-    'ceska-sporitelna': {
-        id: 'ceska-sporitelna',
-        name: 'Česká spořitelna',
+    'bank-a': {
+        id: 'bank-a',
+        name: 'Přední banka',
         logo: '🏦',
         color: '#0066CC',
         contact: {
