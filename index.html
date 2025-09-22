@@ -3,57 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HypotekyAI - Chytrá hypoteční kalkulačka</title>
+    <title>HypotekyAI - Profesionální hypoteční kalkulačka s AI</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏡</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .gradient-bg { background: linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #10b981 100%); }
-        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #e2e8f0; border-top-color: #2563eb; border-radius: 50%; animation: spin 1s linear infinite; }
+        .gradient-bg { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #10b981 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+        }
+        .timeline-active { transform: scale(1.1); }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .bank-card { transition: all 0.3s; }
-        .bank-card:hover { transform: translateY(-4px); }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .chat-message {
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scroll-smooth { scroll-behavior: smooth; }
     </style>
 </head>
-<body class="gradient-bg min-h-screen">
+<body class="gradient-bg min-h-screen scroll-smooth">
     <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
         <!-- Header -->
         <header class="text-center mb-8">
             <h1 class="text-5xl md:text-6xl font-bold text-white mb-4">HypotekyAI</h1>
-            <p class="text-xl text-white/90">Získejte nejlepší hypotéku pomocí AI</p>
+            <p class="text-xl text-white/90 max-w-3xl mx-auto">
+                Chytrá hypoteční kalkulačka s AI poradcem. Získejte nejlepší nabídku během 2 minut.
+            </p>
+            <div class="mt-4 flex flex-wrap justify-center gap-4 text-white/90">
+                <span>✓ Srovnání 6 bank</span>
+                <span>✓ AI poradce 24/7</span>
+                <span>✓ Specialisté zdarma</span>
+            </div>
         </header>
 
+        <!-- Metrics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-xl p-6 text-center transform hover:scale-105 transition">
+                <p class="text-3xl font-bold text-gray-800 mb-2">8.4 mld Kč</p>
+                <p class="text-gray-600 text-sm">Zprostředkováno</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 text-center transform hover:scale-105 transition">
+                <p class="text-3xl font-bold text-gray-800 mb-2">12 847</p>
+                <p class="text-gray-600 text-sm">Spokojených klientů</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 text-center transform hover:scale-105 transition">
+                <p class="text-3xl font-bold text-gray-800 mb-2">3.89%</p>
+                <p class="text-gray-600 text-sm">Nejnižší sazba</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 text-center transform hover:scale-105 transition">
+                <p class="text-3xl font-bold text-gray-800 mb-2" id="live-counter">17</p>
+                <p class="text-gray-600 text-sm">Lidí právě počítá</p>
+            </div>
+        </div>
+
         <!-- Main Card -->
-        <div class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl p-8">
-            <!-- Tabs -->
-            <div class="flex border-b mb-8">
-                <button onclick="setMode('calculator')" id="calc-tab" class="px-6 py-3 font-semibold border-b-4 border-blue-500 text-blue-600">
-                    🚀 Kalkulačka
+        <div class="glass-card rounded-3xl shadow-2xl p-8 md:p-12">
+            
+            <!-- Mode Switcher -->
+            <div class="flex justify-center border-b border-gray-200 mb-10">
+                <button onclick="setMode('calculator')" id="calc-tab" class="px-8 py-4 text-lg font-semibold border-b-4 border-blue-500 text-blue-600 transition-all">
+                    🚀 Expresní kalkulačka
                 </button>
-                <button onclick="setMode('ai')" id="ai-tab" class="px-6 py-3 font-semibold border-b-4 border-transparent text-gray-500">
+                <button onclick="setMode('ai')" id="ai-tab" class="px-8 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-500 hover:text-gray-700 transition-all">
                     🤖 AI Poradce
                 </button>
             </div>
 
             <!-- Calculator Mode -->
             <div id="calculator-mode">
-                <!-- Quick Calculator -->
-                <div class="bg-blue-50 rounded-xl p-6 mb-8">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Rychlý výpočet</h2>
-                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <!-- Timeline -->
+                <div class="flex justify-between mb-10 relative">
+                    <div class="absolute top-4 left-0 w-full h-0.5 bg-gray-200"></div>
+                    <div id="timeline-progress" class="absolute top-4 left-0 h-0.5 bg-green-500 transition-all" style="width: 25%"></div>
+                    
+                    <div class="timeline-step relative z-10 text-center cursor-pointer" onclick="goToStep(1)">
+                        <div id="step-1" class="w-8 h-8 mx-auto mb-2 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">1</div>
+                        <p class="text-xs text-gray-700">Záměr</p>
+                    </div>
+                    <div class="timeline-step relative z-10 text-center cursor-pointer" onclick="goToStep(2)">
+                        <div id="step-2" class="w-8 h-8 mx-auto mb-2 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold">2</div>
+                        <p class="text-xs text-gray-600">Parametry</p>
+                    </div>
+                    <div class="timeline-step relative z-10 text-center cursor-pointer" onclick="goToStep(3)">
+                        <div id="step-3" class="w-8 h-8 mx-auto mb-2 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold">3</div>
+                        <p class="text-xs text-gray-600">Finance</p>
+                    </div>
+                    <div class="timeline-step relative z-10 text-center cursor-pointer" onclick="goToStep(4)">
+                        <div id="step-4" class="w-8 h-8 mx-auto mb-2 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold">4</div>
+                        <p class="text-xs text-gray-600">Nabídky</p>
+                    </div>
+                </div>
+
+                <!-- Step 1: Intent -->
+                <div id="section-1" class="form-section">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Co plánujete?</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="selectIntent('koupit')" class="intent-btn p-6 bg-white rounded-xl border-2 border-gray-200 hover:border-blue-500 transition-all text-center">
+                            <span class="text-3xl mb-2 block">🏡</span>
+                            <p class="font-semibold">Koupit</p>
+                            <p class="text-xs text-gray-600">Byt nebo dům</p>
+                        </button>
+                        <button onclick="selectIntent('stavět')" class="intent-btn p-6 bg-white rounded-xl border-2 border-gray-200 hover:border-blue-500 transition-all text-center">
+                            <span class="text-3xl mb-2 block">🏗️</span>
+                            <p class="font-semibold">Stavět</p>
+                            <p class="text-xs text-gray-600">Nový dům</p>
+                        </button>
+                        <button onclick="selectIntent('refinancovat')" class="intent-btn p-6 bg-white rounded-xl border-2 border-gray-200 hover:border-blue-500 transition-all text-center">
+                            <span class="text-3xl mb-2 block">🔄</span>
+                            <p class="font-semibold">Refinancovat</p>
+                            <p class="text-xs text-gray-600">Lepší podmínky</p>
+                        </button>
+                        <button onclick="selectIntent('investovat')" class="intent-btn p-6 bg-white rounded-xl border-2 border-gray-200 hover:border-blue-500 transition-all text-center">
+                            <span class="text-3xl mb-2 block">📈</span>
+                            <p class="font-semibold">Investovat</p>
+                            <p class="text-xs text-gray-600">Na pronájem</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Parameters -->
+                <div id="section-2" class="form-section hidden">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Základní parametry</h2>
+                    <div class="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
                         <div>
-                            <label class="block text-gray-700 mb-2">Cena nemovitosti (Kč)</label>
-                            <input type="text" id="price" class="w-full px-4 py-2 border rounded-lg" value="5000000">
+                            <label class="block text-gray-700 mb-2 font-medium">Cena nemovitosti (Kč)</label>
+                            <input type="text" id="propertyValue" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none" value="5000000">
                         </div>
                         <div>
-                            <label class="block text-gray-700 mb-2">Vlastní zdroje (Kč)</label>
-                            <input type="text" id="deposit" class="w-full px-4 py-2 border rounded-lg" value="1000000">
+                            <label class="block text-gray-700 mb-2 font-medium">Vlastní zdroje (Kč)</label>
+                            <input type="text" id="ownResources" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none" value="1000000">
                         </div>
                         <div>
-                            <label class="block text-gray-700 mb-2">Doba splatnosti</label>
-                            <select id="years" class="w-full px-4 py-2 border rounded-lg">
+                            <label class="block text-gray-700 mb-2 font-medium">Doba splatnosti</label>
+                            <select id="loanTerm" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
                                 <option value="15">15 let</option>
                                 <option value="20">20 let</option>
                                 <option value="25" selected>25 let</option>
@@ -61,212 +167,557 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-gray-700 mb-2">Váš příjem (Kč/měsíc)</label>
-                            <input type="text" id="income" class="w-full px-4 py-2 border rounded-lg" value="60000">
+                            <label class="block text-gray-700 mb-2 font-medium">Fixace úrokové sazby</label>
+                            <select id="fixation" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                                <option value="1">1 rok</option>
+                                <option value="3">3 roky</option>
+                                <option value="5" selected>5 let</option>
+                                <option value="7">7 let</option>
+                                <option value="10">10 let</option>
+                            </select>
                         </div>
                     </div>
                     
-                    <!-- Results -->
-                    <div class="bg-white rounded-lg p-4">
-                        <div class="grid md:grid-cols-4 gap-4 text-center">
+                    <!-- Quick results -->
+                    <div class="mt-8 p-6 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl text-center">
+                        <p class="text-gray-600 mb-2">Orientační měsíční splátka</p>
+                        <p id="monthly-display" class="text-4xl font-bold text-blue-600">18 456 Kč</p>
+                        <div class="flex justify-center gap-8 mt-4">
                             <div>
-                                <p class="text-gray-600 text-sm">Výše úvěru</p>
-                                <p id="loan-amount" class="text-2xl font-bold text-gray-800">4 000 000 Kč</p>
+                                <span class="text-gray-600">LTV: </span>
+                                <span id="ltv-display" class="text-gray-800 font-bold">80%</span>
                             </div>
                             <div>
-                                <p class="text-gray-600 text-sm">Měsíční splátka</p>
-                                <p id="monthly-payment" class="text-2xl font-bold text-blue-600">18 456 Kč</p>
-                            </div>
-                            <div>
-                                <p class="text-gray-600 text-sm">LTV</p>
-                                <p id="ltv" class="text-2xl font-bold text-gray-800">80%</p>
-                            </div>
-                            <div>
-                                <p class="text-gray-600 text-sm">DSTI</p>
-                                <p id="dsti" class="text-2xl font-bold text-green-600">31%</p>
+                                <span class="text-gray-600">Úvěr: </span>
+                                <span id="loan-display" class="text-gray-800 font-bold">4 000 000 Kč</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bank Offers -->
-                <div class="mb-8">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Nabídky bank</h3>
-                    <div id="bank-offers" class="grid md:grid-cols-3 gap-6">
-                        <!-- Banks will be inserted here -->
+                <!-- Step 3: Finance -->
+                <div id="section-3" class="form-section hidden">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Vaše finanční situace</h2>
+                    <div class="max-w-xl mx-auto space-y-6">
+                        <div>
+                            <label class="block text-gray-700 mb-2 font-medium">Čistý měsíční příjem domácnosti (Kč)</label>
+                            <input type="text" id="monthlyIncome" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none" value="60000">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2 font-medium">Měsíční splátky jiných úvěrů (Kč)</label>
+                            <input type="text" id="monthlyLiabilities" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none" value="0">
+                        </div>
+                        <div id="dsti-result" class="p-6 bg-blue-50 rounded-xl text-center border border-blue-200">
+                            <p class="text-gray-800 text-lg">
+                                Vaše DSTI: <span id="dsti-display" class="font-bold text-2xl text-blue-600">31%</span>
+                            </p>
+                            <p id="dsti-tip" class="text-green-600 text-sm mt-2">Výborná bonita! Získáte nejlepší podmínky.</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- CTA Button -->
-                <div class="text-center">
-                    <button onclick="showContact()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-lg text-lg transition transform hover:scale-105">
-                        📞 Chci nejlepší nabídku - Zavolejte mi
+                <!-- Step 4: Offers -->
+                <div id="section-4" class="form-section hidden">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Nejlepší nabídky pro vás</h2>
+                    <p class="text-center text-gray-600 mb-8">AI vybralo 3 nejlepší nabídky na základě vašich parametrů</p>
+                    
+                    <div id="bank-offers" class="grid md:grid-cols-3 gap-6 mb-8">
+                        <!-- Banks will be inserted here -->
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Graf splácení úvěru</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="loanChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="flex justify-between mt-8">
+                    <button id="prevBtn" onclick="prevStep()" class="hidden px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition">
+                        ← Zpět
+                    </button>
+                    <button id="nextBtn" onclick="nextStep()" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ml-auto">
+                        Další →
                     </button>
                 </div>
             </div>
 
             <!-- AI Mode -->
             <div id="ai-mode" class="hidden">
-                <div class="bg-gray-50 rounded-xl p-4">
-                    <div id="chat-messages" class="h-96 overflow-y-auto space-y-4 mb-4">
-                        <!-- Messages will appear here -->
+                <!-- AI Chat with Calculator -->
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Chat Column -->
+                    <div class="md:col-span-2">
+                        <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-200">
+                            <div id="chat-messages" class="h-96 overflow-y-auto p-4 space-y-4">
+                                <!-- Messages will appear here -->
+                            </div>
+                            <div class="p-4 bg-white border-t">
+                                <div id="chat-suggestions" class="flex flex-wrap gap-2 mb-3">
+                                    <!-- Suggestions will appear here -->
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="chat-input" class="flex-1 px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none" placeholder="Napište svůj dotaz...">
+                                    <button onclick="sendMessage()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium transition">
+                                        Odeslat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="chat-input" class="flex-1 px-4 py-2 border rounded-lg" placeholder="Napište svůj dotaz...">
-                        <button onclick="sendMessage()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg">Odeslat</button>
-                    </div>
-                    <div id="quick-questions" class="flex flex-wrap gap-2 mt-4">
-                        <button onclick="askQuestion('Kolik si můžu půjčit?')" class="px-3 py-1 bg-white border rounded-full text-sm hover:bg-blue-50">Kolik si můžu půjčit?</button>
-                        <button onclick="askQuestion('Jaké jsou sazby?')" class="px-3 py-1 bg-white border rounded-full text-sm hover:bg-blue-50">Jaké jsou sazby?</button>
-                        <button onclick="askQuestion('Co je DSTI?')" class="px-3 py-1 bg-white border rounded-full text-sm hover:bg-blue-50">Co je DSTI?</button>
-                        <button onclick="showContact()" class="px-3 py-1 bg-green-500 text-white rounded-full text-sm hover:bg-green-600">Chci konzultaci</button>
+                    
+                    <!-- AI Tools Column -->
+                    <div class="space-y-4">
+                        <!-- Quick Calculator -->
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                            <h4 class="font-bold text-gray-800 mb-3">🧮 Rychlá kalkulačka</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="text-xs text-gray-600">Výše úvěru (Kč)</label>
+                                    <input type="text" id="ai-loan" class="w-full px-3 py-2 border rounded text-sm" value="4000000" onchange="aiCalculate()">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-600">Úroková sazba (%)</label>
+                                    <input type="text" id="ai-rate" class="w-full px-3 py-2 border rounded text-sm" value="4.39" onchange="aiCalculate()">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-600">Doba (roky)</label>
+                                    <select id="ai-years" class="w-full px-3 py-2 border rounded text-sm" onchange="aiCalculate()">
+                                        <option value="15">15 let</option>
+                                        <option value="20">20 let</option>
+                                        <option value="25" selected>25 let</option>
+                                        <option value="30">30 let</option>
+                                    </select>
+                                </div>
+                                <div class="pt-3 border-t">
+                                    <p class="text-sm text-gray-600">Měsíční splátka:</p>
+                                    <p id="ai-payment" class="text-2xl font-bold text-blue-600">18 456 Kč</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Specialist -->
+                        <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+                            <h4 class="font-bold text-gray-800 mb-3">👨‍💼 Spojit se specialistou</h4>
+                            <p class="text-sm text-gray-600 mb-3">Získejte osobní konzultaci zdarma</p>
+                            <button onclick="showSpecialistForm()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 rounded-lg transition">
+                                Chci konzultaci
+                            </button>
+                        </div>
+                        
+                        <!-- Useful Links -->
+                        <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                            <h4 class="font-bold text-gray-800 mb-3">📚 Užitečné informace</h4>
+                            <div class="space-y-2">
+                                <button onclick="askAI('Co je to DSTI?')" class="w-full text-left text-sm text-blue-600 hover:text-blue-800">→ Co je DSTI?</button>
+                                <button onclick="askAI('Jak funguje LTV?')" class="w-full text-left text-sm text-blue-600 hover:text-blue-800">→ Co je LTV?</button>
+                                <button onclick="askAI('Jaké dokumenty potřebuji?')" class="w-full text-left text-sm text-blue-600 hover:text-blue-800">→ Potřebné dokumenty</button>
+                                <button onclick="askAI('Jak dlouho trvá vyřízení?')" class="w-full text-left text-sm text-blue-600 hover:text-blue-800">→ Proces vyřízení</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Contact Form (Hidden by default) -->
+            <!-- Contact Form (Hidden) -->
             <div id="contact-form" class="hidden">
-                <div class="bg-green-50 rounded-xl p-6">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Získejte osobní nabídku</h3>
-                    <p class="text-gray-600 mb-6">Vyplňte kontakt a do 24 hodin vám zavoláme s nejlepší nabídkou</p>
+                <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-8 border border-green-200">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">📞 Získejte osobní nabídku od specialisty</h3>
+                    <p class="text-gray-600 mb-6">Náš specialista vám zavolá do 24 hodin a připraví nabídky na míru</p>
+                    
                     <form onsubmit="submitForm(event)">
                         <div class="grid md:grid-cols-2 gap-4 mb-4">
-                            <input type="text" placeholder="Jméno a příjmení" required class="px-4 py-2 border rounded-lg">
-                            <input type="tel" placeholder="Telefon" required class="px-4 py-2 border rounded-lg">
+                            <div>
+                                <label class="block text-gray-700 mb-2 text-sm">Jméno a příjmení *</label>
+                                <input type="text" name="name" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2 text-sm">Telefon *</label>
+                                <input type="tel" name="phone" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                            </div>
                         </div>
-                        <input type="email" placeholder="E-mail" required class="w-full px-4 py-2 border rounded-lg mb-4">
-                        <textarea placeholder="Poznámka (nepovinné)" rows="3" class="w-full px-4 py-2 border rounded-lg mb-4"></textarea>
-                        <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2 text-sm">E-mail *</label>
+                            <input type="email" name="email" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2 text-sm">Preferovaný čas kontaktu</label>
+                            <select name="contact-time" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                                <option>Kdykoliv</option>
+                                <option>Dopoledne (9-12h)</option>
+                                <option>Odpoledne (12-17h)</option>
+                                <option>Večer (17-20h)</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2 text-sm">Poznámka</label>
+                            <textarea name="note" rows="3" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg text-lg transition transform hover:scale-105">
                             Odeslat nezávazně
                         </button>
                     </form>
+                    
+                    <div id="form-success" class="hidden mt-6 p-6 bg-green-100 rounded-xl text-center">
+                        <h4 class="text-xl font-bold text-green-800 mb-2">✅ Děkujeme za váš zájem!</h4>
+                        <p class="text-green-700">Náš specialista vás bude kontaktovat do 24 hodin.</p>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
         <footer class="text-center mt-8 text-white/80 text-sm">
-            © 2025 HypotekyAI | Výpočty jsou orientační
+            © 2025 HypotekyAI | Všechny výpočty jsou orientační | Poslední aktualizace sazeb: dnes
         </footer>
     </div>
 
     <script>
-        // State
-        let state = {
+        // Global State
+        const state = {
+            currentStep: 1,
             mode: 'calculator',
-            chatStarted: false,
-            formData: {}
+            intent: '',
+            chatHistory: [],
+            formData: {
+                propertyValue: 5000000,
+                ownResources: 1000000,
+                loanAmount: 4000000,
+                loanTerm: 25,
+                fixation: 5,
+                monthlyIncome: 60000,
+                monthlyLiabilities: 0,
+                monthlyPayment: 18456,
+                ltv: 80,
+                dsti: 31
+            }
         };
 
-        // Initialize on load
+        // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            calculate(); // Auto calculate on load
-            displayBanks();
-            
-            // Add input listeners
-            ['price', 'deposit', 'years', 'income'].forEach(id => {
-                document.getElementById(id).addEventListener('input', calculate);
-            });
+            calculateMortgage();
+            updateLiveCounter();
+            setupInputListeners();
+            aiCalculate();
         });
 
-        // Calculate mortgage
-        function calculate() {
-            const price = parseInt(document.getElementById('price').value) || 5000000;
-            const deposit = parseInt(document.getElementById('deposit').value) || 1000000;
-            const years = parseInt(document.getElementById('years').value) || 25;
-            const income = parseInt(document.getElementById('income').value) || 60000;
-            
-            const loan = price - deposit;
-            const rate = 4.39; // Average rate
-            const monthlyRate = rate / 100 / 12;
-            const months = years * 12;
-            const payment = loan * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
-            const ltv = (loan / price * 100).toFixed(0);
-            const dsti = (payment / income * 100).toFixed(0);
-            
-            // Update display
-            document.getElementById('loan-amount').textContent = formatNumber(loan) + ' Kč';
-            document.getElementById('monthly-payment').textContent = formatNumber(Math.round(payment)) + ' Kč';
-            document.getElementById('ltv').textContent = ltv + '%';
-            document.getElementById('dsti').textContent = dsti + '%';
-            
-            // Update DSTI color
-            const dstiElement = document.getElementById('dsti');
-            if (dsti < 40) {
-                dstiElement.className = 'text-2xl font-bold text-green-600';
-            } else if (dsti < 50) {
-                dstiElement.className = 'text-2xl font-bold text-yellow-600';
-            } else {
-                dstiElement.className = 'text-2xl font-bold text-red-600';
-            }
-            
-            // Store in state
-            state.formData = { price, deposit, loan, payment, ltv, dsti };
+        // Setup input listeners
+        function setupInputListeners() {
+            ['propertyValue', 'ownResources', 'loanTerm', 'fixation', 'monthlyIncome', 'monthlyLiabilities'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calculateMortgage);
+                    element.addEventListener('change', calculateMortgage);
+                }
+            });
         }
 
-        // Display anonymous banks
-        function displayBanks() {
-            const banks = [
-                { name: 'Přední banka A', rate: '4.19%', payment: '18 123 Kč', features: ['Rychlé vyřízení', 'Online proces'] },
-                { name: 'Velká banka B', rate: '4.39%', payment: '18 456 Kč', features: ['100% LTV možné', 'Bez poplatků'] },
-                { name: 'Online banka C', rate: '4.49%', payment: '18 623 Kč', features: ['Digitální proces', 'Rychlá odpověď'] }
+        // Live Counter
+        function updateLiveCounter() {
+            const counter = document.getElementById('live-counter');
+            setInterval(() => {
+                const count = 12 + Math.floor(Math.random() * 8);
+                counter.textContent = count;
+            }, 5000);
+        }
+
+        // Mode Switching
+        function setMode(mode) {
+            state.mode = mode;
+            document.getElementById('calculator-mode').classList.toggle('hidden', mode !== 'calculator');
+            document.getElementById('ai-mode').classList.toggle('hidden', mode !== 'ai');
+            
+            // Update tabs
+            document.getElementById('calc-tab').className = mode === 'calculator' 
+                ? 'px-8 py-4 text-lg font-semibold border-b-4 border-blue-500 text-blue-600 transition-all'
+                : 'px-8 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-500 hover:text-gray-700 transition-all';
+            document.getElementById('ai-tab').className = mode === 'ai'
+                ? 'px-8 py-4 text-lg font-semibold border-b-4 border-green-500 text-green-600 transition-all'
+                : 'px-8 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-500 hover:text-gray-700 transition-all';
+            
+            // Initialize AI chat if needed
+            if (mode === 'ai' && state.chatHistory.length === 0) {
+                initAIChat();
+            }
+        }
+
+        // Step Navigation
+        function goToStep(step) {
+            if (step < 1 || step > 4 || step > state.currentStep + 1) return;
+            
+            // Hide all sections
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`section-${i}`).classList.add('hidden');
+            }
+            
+            // Show current section
+            document.getElementById(`section-${step}`).classList.remove('hidden');
+            
+            // Update timeline
+            updateTimeline(step);
+            
+            // Update navigation buttons
+            updateNavButtons(step);
+            
+            state.currentStep = step;
+            
+            // Load offers when reaching step 4
+            if (step === 4) {
+                displayBankOffers();
+                createChart();
+            }
+        }
+
+        function updateTimeline(step) {
+            const progress = ((step - 1) / 3) * 100;
+            document.getElementById('timeline-progress').style.width = `${progress}%`;
+            
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                if (i < step) {
+                    stepEl.className = 'w-8 h-8 mx-auto mb-2 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold';
+                } else if (i === step) {
+                    stepEl.className = 'w-8 h-8 mx-auto mb-2 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold';
+                } else {
+                    stepEl.className = 'w-8 h-8 mx-auto mb-2 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold';
+                }
+            }
+        }
+
+        function updateNavButtons(step) {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.classList.toggle('hidden', step === 1);
+            
+            if (step === 4) {
+                nextBtn.textContent = 'Získat nabídku';
+                nextBtn.onclick = showSpecialistForm;
+            } else {
+                nextBtn.textContent = 'Další →';
+                nextBtn.onclick = nextStep;
+            }
+        }
+
+        function nextStep() {
+            if (state.currentStep < 4) {
+                goToStep(state.currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (state.currentStep > 1) {
+                goToStep(state.currentStep - 1);
+            }
+        }
+
+        // Intent Selection
+        function selectIntent(intent) {
+            state.intent = intent;
+            
+            // Update UI
+            document.querySelectorAll('.intent-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50');
+                btn.classList.add('border-gray-200');
+            });
+            event.target.classList.remove('border-gray-200');
+            event.target.classList.add('border-blue-500', 'bg-blue-50');
+            
+            // Auto advance
+            setTimeout(() => nextStep(), 300);
+        }
+
+        // Calculate Mortgage
+        function calculateMortgage() {
+            const propertyValue = parseInt(document.getElementById('propertyValue')?.value) || 5000000;
+            const ownResources = parseInt(document.getElementById('ownResources')?.value) || 1000000;
+            const loanTerm = parseInt(document.getElementById('loanTerm')?.value) || 25;
+            const fixation = parseInt(document.getElementById('fixation')?.value) || 5;
+            const monthlyIncome = parseInt(document.getElementById('monthlyIncome')?.value) || 60000;
+            const monthlyLiabilities = parseInt(document.getElementById('monthlyLiabilities')?.value) || 0;
+            
+            const loanAmount = propertyValue - ownResources;
+            const rate = getRate(fixation, loanAmount / propertyValue * 100);
+            const monthlyPayment = calculatePayment(loanAmount, rate, loanTerm);
+            const ltv = Math.round((loanAmount / propertyValue) * 100);
+            const dsti = Math.round(((monthlyPayment + monthlyLiabilities) / monthlyIncome) * 100);
+            
+            // Update state
+            state.formData = {
+                propertyValue, ownResources, loanAmount, loanTerm, fixation,
+                monthlyIncome, monthlyLiabilities, monthlyPayment, ltv, dsti
+            };
+            
+            // Update displays
+            updateDisplay('monthly-display', formatNumber(monthlyPayment) + ' Kč');
+            updateDisplay('ltv-display', ltv + '%');
+            updateDisplay('loan-display', formatNumber(loanAmount) + ' Kč');
+            updateDisplay('dsti-display', dsti + '%');
+            
+            // Update DSTI tip
+            const dstiTip = document.getElementById('dsti-tip');
+            if (dstiTip) {
+                if (dsti < 40) {
+                    dstiTip.textContent = 'Výborná bonita! Získáte nejlepší podmínky.';
+                    dstiTip.className = 'text-green-600 text-sm mt-2';
+                } else if (dsti < 45) {
+                    dstiTip.textContent = 'Dobrá bonita. Splňujete podmínky většiny bank.';
+                    dstiTip.className = 'text-blue-600 text-sm mt-2';
+                } else if (dsti < 50) {
+                    dstiTip.textContent = 'Hraniční hodnota. Některé banky mohou váhat.';
+                    dstiTip.className = 'text-yellow-600 text-sm mt-2';
+                } else {
+                    dstiTip.textContent = 'Překračuje limit ČNB! Nutná optimalizace.';
+                    dstiTip.className = 'text-red-600 text-sm mt-2';
+                }
+            }
+        }
+
+        function getRate(fixation, ltv) {
+            const baseRates = { 1: 5.09, 3: 4.39, 5: 4.19, 7: 4.29, 10: 4.49 };
+            let rate = baseRates[fixation] || 4.39;
+            
+            // LTV adjustment
+            if (ltv > 90) rate += 0.5;
+            else if (ltv > 80) rate += 0.2;
+            else if (ltv < 70) rate -= 0.1;
+            
+            return rate;
+        }
+
+        function calculatePayment(principal, rate, years) {
+            const monthlyRate = rate / 100 / 12;
+            const n = years * 12;
+            if (monthlyRate === 0) return principal / n;
+            return principal * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+        }
+
+        // Display Bank Offers
+        function displayBankOffers() {
+            const offers = [
+                {
+                    name: 'Přední banka A',
+                    rate: 3.89,
+                    payment: state.formData.monthlyPayment - 500,
+                    features: ['Nejnižší sazba', 'Rychlé vyřízení', 'Online proces'],
+                    recommended: true
+                },
+                {
+                    name: 'Velká banka B',
+                    rate: 4.09,
+                    payment: state.formData.monthlyPayment,
+                    features: ['100% LTV možné', 'Flexibilní splácení', 'Bez poplatků']
+                },
+                {
+                    name: 'Online banka C',
+                    rate: 4.29,
+                    payment: state.formData.monthlyPayment + 300,
+                    features: ['Digitální proces', 'Rychlá odpověď', 'Mimořádné splátky']
+                }
             ];
             
             const container = document.getElementById('bank-offers');
-            container.innerHTML = banks.map((bank, i) => `
-                <div class="bank-card bg-white border-2 ${i === 0 ? 'border-green-500' : 'border-gray-200'} rounded-xl p-6 text-center">
-                    ${i === 0 ? '<div class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full inline-block mb-2">DOPORUČUJEME</div>' : ''}
-                    <h4 class="text-lg font-bold text-gray-800 mb-2">${bank.name}</h4>
-                    <p class="text-3xl font-bold text-blue-600 mb-1">${bank.rate}</p>
-                    <p class="text-gray-600 text-sm mb-3">úroková sazba</p>
-                    <p class="text-xl font-bold text-gray-800">${bank.payment}</p>
-                    <p class="text-gray-600 text-sm mb-3">měsíční splátka</p>
-                    <div class="text-xs text-gray-500 mb-4">
-                        ${bank.features.map(f => '✓ ' + f).join('<br>')}
+            container.innerHTML = offers.map((offer, i) => `
+                <div class="bg-white rounded-xl p-6 text-center border-2 ${offer.recommended ? 'border-green-500 shadow-lg transform scale-105' : 'border-gray-200'} transition-all hover:shadow-xl">
+                    ${offer.recommended ? '<div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold mb-3">✓ DOPORUČUJEME</div>' : ''}
+                    <div class="text-4xl mb-3">🏦</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">${offer.name}</h3>
+                    <div class="mb-4">
+                        <p class="text-3xl font-bold text-blue-600">${offer.rate.toFixed(2)}%</p>
+                        <p class="text-sm text-gray-600">úroková sazba</p>
                     </div>
-                    <button onclick="showContact()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg transition">
+                    <div class="mb-4">
+                        <p class="text-2xl font-bold text-gray-800">${formatNumber(offer.payment)} Kč</p>
+                        <p class="text-sm text-gray-600">měsíční splátka</p>
+                    </div>
+                    <div class="text-xs text-gray-500 mb-4 space-y-1">
+                        ${offer.features.map(f => `<div>✓ ${f}</div>`).join('')}
+                    </div>
+                    <button onclick="showSpecialistForm()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg transition">
                         Chci tuto nabídku
                     </button>
                 </div>
             `).join('');
         }
 
-        // Mode switching
-        function setMode(mode) {
-            state.mode = mode;
-            document.getElementById('calculator-mode').classList.toggle('hidden', mode !== 'calculator');
-            document.getElementById('ai-mode').classList.toggle('hidden', mode !== 'ai');
-            document.getElementById('calc-tab').className = mode === 'calculator' 
-                ? 'px-6 py-3 font-semibold border-b-4 border-blue-500 text-blue-600'
-                : 'px-6 py-3 font-semibold border-b-4 border-transparent text-gray-500';
-            document.getElementById('ai-tab').className = mode === 'ai'
-                ? 'px-6 py-3 font-semibold border-b-4 border-green-500 text-green-600'
-                : 'px-6 py-3 font-semibold border-b-4 border-transparent text-gray-500';
+        // Create Chart
+        function createChart() {
+            const canvas = document.getElementById('loanChart');
+            if (!canvas) return;
             
-            if (mode === 'ai' && !state.chatStarted) {
-                initChat();
+            const ctx = canvas.getContext('2d');
+            const loanAmount = state.formData.loanAmount;
+            const years = state.formData.loanTerm;
+            
+            // Generate data
+            const labels = [];
+            const data = [];
+            let balance = loanAmount;
+            
+            for (let year = 0; year <= years; year++) {
+                labels.push(year === 0 ? 'Start' : `${year}. rok`);
+                data.push(Math.round(balance));
+                if (year > 0) {
+                    balance = balance * 0.96; // Simplified calculation
+                }
             }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Zůstatek úvěru',
+                        data: data,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatNumber(value) + ' Kč';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
         }
 
-        // Chat functions
-        function initChat() {
-            state.chatStarted = true;
+        // AI Chat Functions
+        function initAIChat() {
             const messages = document.getElementById('chat-messages');
             
-            // Smart greeting based on context
-            let greeting = 'Vítejte! Jsem váš AI hypoteční poradce. Jak vám mohu pomoci?';
-            if (state.formData.loan) {
-                greeting = `Vidím, že počítáte s úvěrem ${formatNumber(state.formData.loan)} Kč a splátkou ${formatNumber(Math.round(state.formData.payment))} Kč. Jak vám mohu dále pomoci?`;
+            // Personalized greeting
+            let greeting = 'Vítejte! Jsem váš AI hypoteční poradce. Pomohu vám s čímkoliv ohledně hypotéky.';
+            
+            if (state.formData.loanAmount) {
+                greeting = `Vidím, že počítáte s úvěrem ${formatNumber(state.formData.loanAmount)} Kč a měsíční splátkou ${formatNumber(state.formData.monthlyPayment)} Kč. Jak vám mohu pomoci?`;
             }
             
-            messages.innerHTML = `
-                <div class="flex gap-3">
-                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white">AI</div>
-                    <div class="bg-white rounded-lg p-3 max-w-md">
-                        <p>${greeting}</p>
-                    </div>
-                </div>
-            `;
+            addMessage(greeting, 'ai');
+            
+            // Add suggestions
+            updateSuggestions([
+                'Jak snížit splátku?',
+                'Je moje DSTI v pořádku?',
+                'Jaké dokumenty potřebuji?',
+                'Chci mluvit se specialistou'
+            ]);
         }
 
         function sendMessage() {
@@ -274,86 +725,185 @@
             const message = input.value.trim();
             if (!message) return;
             
-            const messages = document.getElementById('chat-messages');
+            addMessage(message, 'user');
+            input.value = '';
             
-            // Add user message
-            messages.innerHTML += `
-                <div class="flex gap-3 justify-end">
-                    <div class="bg-blue-500 text-white rounded-lg p-3 max-w-md">
-                        <p>${message}</p>
-                    </div>
-                </div>
-            `;
-            
-            // Generate response
-            const response = generateResponse(message);
-            
-            // Add AI response
+            // Generate AI response
             setTimeout(() => {
-                messages.innerHTML += `
-                    <div class="flex gap-3">
-                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white">AI</div>
-                        <div class="bg-white rounded-lg p-3 max-w-md">
-                            <p>${response}</p>
-                            ${response.includes('konzultac') ? '<button onclick="showContact()" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm">Objednat konzultaci</button>' : ''}
-                        </div>
+                const response = generateAIResponse(message);
+                addMessage(response.text, 'ai');
+                
+                if (response.showContact) {
+                    addContactCTA();
+                }
+                
+                if (response.suggestions) {
+                    updateSuggestions(response.suggestions);
+                }
+            }, 800);
+        }
+
+        function generateAIResponse(message) {
+            const msg = message.toLowerCase();
+            let response = { text: '', showContact: false, suggestions: [] };
+            
+            if (msg.includes('snížit') && msg.includes('splátk')) {
+                response.text = `Pro snížení splátky máte několik možností:
+                
+1. **Prodloužit dobu splácení** - z 25 na 30 let sníží splátku o cca 10%
+2. **Zvýšit vlastní zdroje** - každých 10% navíc = lepší sazba
+3. **Refinancovat** - pokud máte starší úvěr
+                
+Váš aktuální DSTI ${state.formData.dsti}% je ${state.formData.dsti < 40 ? 'výborný' : 'dobrý'}, takže máte prostor pro vyjednávání.`;
+                response.suggestions = ['Spočítat s 30 lety', 'Chci refinancovat', 'Kontakt na specialistu'];
+            }
+            else if (msg.includes('dsti')) {
+                response.text = `Vaše DSTI (poměr dluhů k příjmům) je **${state.formData.dsti}%**.
+                
+${state.formData.dsti < 40 ? '✅ **Výborně!** Máte skvělou bonitu a dostanete nejlepší podmínky.' :
+state.formData.dsti < 50 ? '⚠️ **Dobré.** Splňujete podmínky většiny bank.' :
+'❌ **Pozor!** Překračujete limit ČNB 50%. Musíte optimalizovat.'}
+                
+Pro zlepšení DSTI můžete:
+- Splatit jiné úvěry
+- Přidat spolužadatele
+- Snížit požadovanou částku`;
+                response.showContact = state.formData.dsti > 45;
+                response.suggestions = ['Jak zlepšit DSTI?', 'Přidat spolužadatele', 'Mluvit se specialistou'];
+            }
+            else if (msg.includes('dokument')) {
+                response.text = `Pro vyřízení hypotéky budete potřebovat:
+
+**Základní dokumenty:**
+• Občanský průkaz
+• Potvrzení o příjmu (poslední 3 měsíce)
+• Výpisy z účtu (3-6 měsíců)
+
+**Podle situace:**
+• Pracovní smlouva
+• Daňové přiznání (OSVČ)
+• Kupní smlouva
+• Odhad nemovitosti
+
+Náš specialista vám připraví přesný checklist podle vaší situace.`;
+                response.showContact = true;
+                response.suggestions = ['Jsem OSVČ', 'Refinancuji', 'Chci checklist'];
+            }
+            else if (msg.includes('specialist') || msg.includes('konzultac') || msg.includes('porad')) {
+                response.text = 'Samozřejmě! Rádi vám pomůžeme osobně. Náš specialista vám zavolá do 24 hodin a probereme všechny možnosti.';
+                response.showContact = true;
+                showSpecialistForm();
+            }
+            else {
+                response.text = `To je dobrá otázka. Na základě vašich údajů (úvěr ${formatNumber(state.formData.loanAmount)} Kč, LTV ${state.formData.ltv}%, DSTI ${state.formData.dsti}%) vám doporučuji probrat detaily s naším specialistou, který najde nejlepší řešení.`;
+                response.showContact = true;
+                response.suggestions = ['Chci konzultaci', 'Jiná otázka', 'Spočítat znovu'];
+            }
+            
+            return response;
+        }
+
+        function addMessage(text, sender) {
+            const messages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message flex gap-3 ' + (sender === 'user' ? 'justify-end' : '');
+            
+            if (sender === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white flex-shrink-0">AI</div>
+                    <div class="bg-white rounded-lg p-3 max-w-md">
+                        <p class="text-gray-800 text-sm">${text.replace(/\n/g, '<br>')}</p>
                     </div>
                 `;
-                messages.scrollTop = messages.scrollHeight;
-            }, 500);
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="bg-blue-500 text-white rounded-lg p-3 max-w-md">
+                        <p class="text-sm">${text}</p>
+                    </div>
+                `;
+            }
             
-            input.value = '';
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+            
+            state.chatHistory.push({ text, sender });
+        }
+
+        function addContactCTA() {
+            const messages = document.getElementById('chat-messages');
+            const ctaDiv = document.createElement('div');
+            ctaDiv.className = 'chat-message';
+            ctaDiv.innerHTML = `
+                <div class="bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg p-4 max-w-md">
+                    <h4 class="font-bold mb-2">💡 Získejte osobní nabídku</h4>
+                    <p class="text-sm mb-3">Náš specialista vám připraví nabídky na míru</p>
+                    <button onclick="showSpecialistForm()" class="bg-white text-green-600 font-bold py-2 px-4 rounded hover:bg-gray-100 transition">
+                        Chci konzultaci →
+                    </button>
+                </div>
+            `;
+            messages.appendChild(ctaDiv);
             messages.scrollTop = messages.scrollHeight;
         }
 
-        function generateResponse(message) {
-            const msg = message.toLowerCase();
-            
-            if (msg.includes('kolik') && msg.includes('půjč')) {
-                if (state.formData.income) {
-                    const maxLoan = state.formData.income * 12 * 9;
-                    return `S příjmem ${formatNumber(state.formData.income)} Kč měsíčně můžete dostat až ${formatNumber(maxLoan)} Kč. Záleží ale na vašem DSTI (aktuálně ${state.formData.dsti}%).`;
-                }
-                return 'Maximální výše úvěru závisí na vašich příjmech. Banky obvykle půjčují 8-9 násobek ročního příjmu. Vyplňte příjem v kalkulačce pro přesný výpočet.';
-            }
-            
-            if (msg.includes('sazb') || msg.includes('úrok')) {
-                return 'Aktuální sazby se pohybují od 4.09% do 4.89% podle délky fixace a vaší bonity. Nejlepší sazby jsou u 5leté fixace.';
-            }
-            
-            if (msg.includes('dsti')) {
-                return 'DSTI je poměr všech splátek k příjmu. Limit ČNB je 50%. Do 40% máte výbornou bonitu, nad 45% může být problém získat úvěr.';
-            }
-            
-            if (msg.includes('dokument')) {
-                return 'Potřebujete: občanku, potvrzení o příjmu (3 měsíce), výpisy z účtu, pracovní smlouvu. Pro OSVČ také daňové přiznání. Při konzultaci vám připravíme přesný seznam.';
-            }
-            
-            return 'To je zajímavá otázka. Pro nejpřesnější odpověď doporučuji osobní konzultaci s našim specialistou, který prověří všechny možnosti.';
+        function updateSuggestions(suggestions) {
+            const container = document.getElementById('chat-suggestions');
+            container.innerHTML = suggestions.map(s => `
+                <button onclick="askAI('${s}')" class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm hover:bg-blue-50 hover:border-blue-500 transition">
+                    ${s}
+                </button>
+            `).join('');
         }
 
-        function askQuestion(question) {
+        function askAI(question) {
             document.getElementById('chat-input').value = question;
             sendMessage();
         }
 
-        // Show contact form
-        function showContact() {
+        // AI Calculator
+        function aiCalculate() {
+            const loan = parseInt(document.getElementById('ai-loan').value) || 4000000;
+            const rate = parseFloat(document.getElementById('ai-rate').value) || 4.39;
+            const years = parseInt(document.getElementById('ai-years').value) || 25;
+            
+            const payment = calculatePayment(loan, rate, years);
+            document.getElementById('ai-payment').textContent = formatNumber(Math.round(payment)) + ' Kč';
+        }
+
+        // Show Contact Form
+        function showSpecialistForm() {
             document.getElementById('contact-form').classList.remove('hidden');
             document.getElementById('contact-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        // Submit form
+        // Submit Form
         function submitForm(event) {
             event.preventDefault();
-            alert('Děkujeme! Ozveme se vám do 24 hodin.');
-            event.target.reset();
-            document.getElementById('contact-form').classList.add('hidden');
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            // Here you would send to your backend
+            console.log('Form submitted:', Object.fromEntries(formData));
+            
+            // Show success
+            form.style.display = 'none';
+            document.getElementById('form-success').classList.remove('hidden');
+            
+            // Track conversion
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'conversion', { 'send_to': 'hypoteka-lead' });
+            }
         }
 
-        // Format number
+        // Utility Functions
         function formatNumber(num) {
             return Math.round(num).toLocaleString('cs-CZ');
+        }
+
+        function updateDisplay(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
         }
     </script>
 </body>

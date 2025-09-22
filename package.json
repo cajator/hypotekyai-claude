@@ -1,13 +1,32 @@
 {
-  "name": "hypotekyai",
-  "version": "1.0.0",
-  "description": "HypotekyAI - Chytrá hypoteční kalkulačka",
+  "name": "hypotekyai-professional",
+  "version": "2.0.0",
+  "description": "HypotekyAI Professional - Kompletní hypoteční kalkulačka s AI poradcem",
   "main": "index.html",
   "scripts": {
     "start": "python3 -m http.server 8000 || python -m SimpleHTTPServer 8000",
-    "test": "echo \"No tests\""
+    "test": "echo \"Testing...\" && open index.html",
+    "deploy": "netlify deploy --prod",
+    "build": "echo \"No build required - static HTML\""
   },
-  "keywords": ["mortgage", "calculator", "AI"],
-  "author": "HypotekyAI",
-  "license": "MIT"
+  "keywords": [
+    "hypoteka",
+    "kalkulačka",
+    "mortgage",
+    "calculator",
+    "AI",
+    "fintech",
+    "czech"
+  ],
+  "author": "HypotekyAI Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/hypotekyai-professional"
+  },
+  "devDependencies": {},
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
 }
