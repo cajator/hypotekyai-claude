@@ -1,16 +1,17 @@
 // netlify/functions/rates.js
 // Serverless funkce pro poskytování aktuálních úrokových sazeb a výpočty
+// Anonymizované banky pro právní ochranu
 
-// Databáze bank a sazeb (anonymizováno pro právní ochranu)
+// Databáze bank (bez konkrétních názvů)
 const BANKS_DATA = {
     'bank-a': {
         id: 'bank-a',
-        name: 'Přední banka',
+        name: 'Přední banka A',
         logo: '🏦',
         color: '#0066CC',
         contact: {
-            phone: '800 207 207',
-            web: 'www.csas.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 5.29, min: 5.09, max: 5.79 },
@@ -25,16 +26,17 @@ const BANKS_DATA = {
             maxLoan: 20000000,
             maxLTV: 90,
             maxDSTI: 50
-        }
+        },
+        features: ['Rychlé vyřízení', 'Online proces', 'Bez poplatků za vedení']
     },
-    'csob': {
-        id: 'csob',
-        name: 'ČSOB',
+    'bank-b': {
+        id: 'bank-b',
+        name: 'Velká banka B',
         logo: '🏛️',
         color: '#E60000',
         contact: {
-            phone: '800 300 300',
-            web: 'www.csob.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 5.19, min: 4.99, max: 5.69 },
@@ -49,16 +51,17 @@ const BANKS_DATA = {
             maxLoan: 25000000,
             maxLTV: 100,
             maxDSTI: 50
-        }
+        },
+        features: ['100% LTV možné', 'Flexibilní splácení', 'Mimořádné splátky zdarma']
     },
-    'kb': {
-        id: 'kb',
-        name: 'Komerční banka',
+    'bank-c': {
+        id: 'bank-c',
+        name: 'Tradiční banka C',
         logo: '🏢',
         color: '#F37021',
         contact: {
-            phone: '955 559 559',
-            web: 'www.kb.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 5.39, min: 5.19, max: 5.89 },
@@ -73,16 +76,17 @@ const BANKS_DATA = {
             maxLoan: 30000000,
             maxLTV: 85,
             maxDSTI: 45
-        }
+        },
+        features: ['Prémiové služby', 'Osobní bankéř', 'Komplexní řešení']
     },
-    'unicredit': {
-        id: 'unicredit',
-        name: 'UniCredit Bank',
+    'bank-d': {
+        id: 'bank-d',
+        name: 'Moderní banka D',
         logo: '🏪',
         color: '#FF7A00',
         contact: {
-            phone: '955 960 960',
-            web: 'www.unicreditbank.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 5.09, min: 4.89, max: 5.59 },
@@ -97,16 +101,17 @@ const BANKS_DATA = {
             maxLoan: 15000000,
             maxLTV: 80,
             maxDSTI: 40
-        }
+        },
+        features: ['Nejnižší sazby', 'Pro movité klienty', 'Individuální přístup']
     },
-    'raiffeisen': {
-        id: 'raiffeisen',
-        name: 'Raiffeisenbank',
+    'bank-e': {
+        id: 'bank-e',
+        name: 'Online banka E',
         logo: '🏗️',
         color: '#FFE500',
         contact: {
-            phone: '800 900 900',
-            web: 'www.rb.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 5.24, min: 5.04, max: 5.74 },
@@ -121,16 +126,17 @@ const BANKS_DATA = {
             maxLoan: 20000000,
             maxLTV: 90,
             maxDSTI: 50
-        }
+        },
+        features: ['100% online', 'Rychlé schválení', 'Bez papírování']
     },
-    'hypotecni-banka': {
-        id: 'hypotecni-banka',
-        name: 'Hypoteční banka',
+    'bank-f': {
+        id: 'bank-f',
+        name: 'Hypoteční specialista',
         logo: '🏠',
         color: '#0033A0',
         contact: {
-            phone: '800 100 111',
-            web: 'www.hypotecnibanka.cz'
+            phone: '800 XXX XXX',
+            web: 'www.example.cz'
         },
         rates: {
             1: { base: 4.99, min: 4.79, max: 5.49 },
@@ -145,7 +151,8 @@ const BANKS_DATA = {
             maxLoan: 30000000,
             maxLTV: 90,
             maxDSTI: 50
-        }
+        },
+        features: ['Specializace na hypotéky', 'Nejlepší podmínky', 'Zkušení poradci']
     }
 };
 
@@ -294,19 +301,8 @@ function calculateOffers(params, headers) {
         // DSTI výpočet
         const dsti = income ? (monthlyPayment / income * 100) : null;
         
-        // Doporučení
-        let bestFor = '';
-        if (rate === rateInfo.min) {
-            bestFor = 'Nejnižší sazba';
-        } else if (ltv <= 70) {
-            bestFor = 'Nízké LTV';
-        } else if (income > 80000) {
-            bestFor = 'Vysoké příjmy';
-        } else if (bank.requirements.maxLTV === 100) {
-            bestFor = '100% financování';
-        } else {
-            bestFor = 'Standardní hypotéka';
-        }
+        // Výběr nejlepší vlastnosti banky
+        let bestFor = bank.features[0] || 'Standardní hypotéka';
         
         offers.push({
             bankId: bank.id,
@@ -321,7 +317,8 @@ function calculateOffers(params, headers) {
             dsti: dsti ? dsti.toFixed(1) : null,
             approved: !dsti || dsti <= bank.requirements.maxDSTI,
             contact: bank.contact,
-            bestFor: bestFor
+            bestFor: bestFor,
+            features: bank.features
         });
     });
     
@@ -354,7 +351,8 @@ function getBanks(headers) {
         logo: bank.logo,
         color: bank.color,
         contact: bank.contact,
-        requirements: bank.requirements
+        requirements: bank.requirements,
+        features: bank.features
     }));
     
     return new Response(JSON.stringify({
@@ -379,7 +377,7 @@ function getBestOffers(params, headers) {
         offers.push({
             bankName: bank.name,
             rate: rateInfo.min,
-            contact: bank.contact
+            features: bank.features
         });
     });
     
